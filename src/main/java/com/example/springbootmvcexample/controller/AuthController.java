@@ -38,18 +38,6 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
         }
         
-        @PostMapping("/login")
-        public ResponseEntity<?> login(@RequestBody User user) {
-            User existingUser = userService.findByEmail(user.getEmail());
-            if (passwordEncoder.matches(user.getPassword() , existingUser.getPassword())) {
-                String accessToken = jwtUtil.generateToken(existingUser.getEmail());
-                String refreshToken = refreshTokenService.createRefreshToken(existingUser.getId(), existingUser.getEmail());
-                return ResponseEntity.ok(new AuthResponseDTO(accessToken, refreshToken));
-            }
-            
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
-        }
-
         // accepts a refresh token and issues a new access token if the refresh token is valid
         @PostMapping("/refresh")
         public ResponseEntity<?> refresh(@RequestBody Map<String, String> body) {
@@ -79,6 +67,19 @@ public class AuthController {
              }
              return ResponseEntity.ok("Logged out successfully");
          } 
+
+         @PostMapping("/login")
+         public ResponseEntity<?> login(@RequestBody User user) {
+            Optional<User> existingUser = userService.findOptionalByEmail(user.getEmail());
+            if (existingUser.isPresent() 
+                    && passwordEncoder.matches(user.getPassword(), existingUser.get().getPassword())) {
+                User found = existingUser.get();
+                String accessToken = jwtUtil.generateToken(found.getEmail());
+                String refreshToken = refreshTokenService.createRefreshToken(found.getId(), found.getEmail());
+                return ResponseEntity.ok(new AuthResponseDTO(accessToken, refreshToken));
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+         }
     
 
 }

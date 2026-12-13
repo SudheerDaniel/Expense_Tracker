@@ -3,3 +3,4 @@ target/
 *.class
 application.local.properties
 
+.DS_Store

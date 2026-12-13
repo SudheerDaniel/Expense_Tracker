@@ -62,4 +62,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
      }
 
+     //Handles duplicate signup - returns 409
+     @ExceptionHandler (EmailAlreadyExistsException.class)
+     public ResponseEntity<String> handleEmailAlreadyExistsException(EmailAlreadyExistsException ex) {
+        log.warn("Signup rejected: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+     }
+
 }
