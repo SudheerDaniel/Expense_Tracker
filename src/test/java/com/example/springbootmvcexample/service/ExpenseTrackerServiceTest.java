@@ -5,6 +5,8 @@ import com.example.springbootmvcexample.model.ExpenseTracker;
 import com.example.springbootmvcexample.model.User;
 import com.example.springbootmvcexample.repository.ExpenseTrackerRepository;
 import com.example.springbootmvcexample.repository.UserRepository;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.mockito.ArgumentCaptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -151,5 +154,34 @@ class ExpenseTrackerServiceTest {
         assertThat(result.getTotalSpent()).isEqualTo(0.0);
         assertThat(result.getByCategory()).isEmpty();
         assertThat(result.getByPaymentMethod()).isEmpty();
+    }
+
+    @AfterEach 
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test 
+    void addExpenses_clientSuppliedId_isIgnored() {
+        // arrange - a client sends an id that belongs to another user's expense,
+        // and also tries to claim another user's userId
+        when(userRepository.findByEmail("test@test.com")).thenReturn(Optional.of(testUser));
+
+        ExpenseTracker incoming = new ExpenseTracker();
+        incoming.setId(42L); 
+        incoming.setUserId(99L);
+        incoming.setAmount(1.0);
+        incoming.setCategory("Food");
+        incoming.setDate(LocalDate.of(2026, 12, 16));
+
+        // act
+        expenseService.addExpenses(incoming);
+
+        //assert - saved as a NEW expense (no id) owned by the logged-in user (userId = 1)
+        ArgumentCaptor<ExpenseTracker> captor = ArgumentCaptor.forClass(ExpenseTracker.class);
+        verify(expenseRepo).save(captor.capture());
+        assertThat(captor.getValue().getId()).isNull(); // ID should be null before saving
+        assertThat(captor.getValue().getUserId()).isEqualTo(1L);
+
     }
 }
