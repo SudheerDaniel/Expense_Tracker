@@ -53,6 +53,7 @@ public class ExpenseTrackerService {
     String email = getCurrentUserEmail();
     User user = userRepository.findByEmail(email)
             .orElseThrow(() -> new RuntimeException("User not found"));
+    expense.setId(null); // never let the client choose the ID; prevents overwriting existing other user's expenses
     expense.setUserId(user.getId());
     expenseRepo.save(expense);
    }
