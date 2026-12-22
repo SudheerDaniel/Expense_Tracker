@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import com.example.springbootmvcexample.exception.ExpenseNotFoundException;
 import java.util.stream.Collectors;
@@ -68,5 +69,15 @@ public class GlobalExceptionHandler {
         log.warn("Signup rejected: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
      }
+
+     @ExceptionHandler (HandlerMethodValidationException.class)
+      public ResponseEntity<String> handleMethodValidationException(HandlerMethodValidationException ex) {
+        String errors = ex.getAllValidationResults().stream()
+                .flatMap(r -> r.getResolvableErrors().stream())
+                .map(e -> e.getDefaultMessage())
+                .collect(Collectors.joining(","));
+        log.warn("Parameter validation failed: {}", errors);
+        return ResponseEntity.badRequest().body(errors);
+      }
 
 }

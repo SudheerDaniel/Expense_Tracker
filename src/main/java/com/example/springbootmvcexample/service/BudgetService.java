@@ -20,17 +20,12 @@ public class BudgetService {
    private final UserRepository userRepository;
 
    // set or update budget for a specific month and year
-   public Budget setBudget(int month, int year, double budgetAmount) {
-       User user = getCurrentUser();
-       // check if budget already exists for this month/year - update it if so
-       Optional<Budget> existing = budgetRepo.findByUserIdAndMonthAndYear(user.getId(), month, year);
-       Budget budget = existing.orElse(new Budget());
-       budget.setUserId(user.getId());
-       budget.setMonth(month);
-       budget.setYear(year);
-       budget.setBudgetAmount(budgetAmount);
-       return budgetRepo.save(budget);
-   }
+    public Budget setBudget(int month, int year, double budgetAmount) {
+        User user = getCurrentUser();
+        budgetRepo.upsertBudget(user.getId(), month, year, budgetAmount);
+        return budgetRepo.findByUserIdAndMonthAndYear(user.getId(), month, year)
+                .orElseThrow(() -> new RuntimeException("Failed to set budget"));
+    }
 
    // get budget for a specific month and year - returns empty if not set
    public Optional<Budget> getBudget(int month, int year) {
