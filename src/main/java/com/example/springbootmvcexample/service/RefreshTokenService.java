@@ -1,6 +1,7 @@
 package com.example.springbootmvcexample.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.springbootmvcexample.model.RefreshToken;
 import com.example.springbootmvcexample.repository.RefreshTokenRepository;
@@ -22,6 +23,7 @@ public class RefreshTokenService {
 
     // creates and stores a new refresh token for a user, removing any previous one first
     // (so a user only ever has one valid refresh token at a time, simplest model)
+    @Transactional
     public String createRefreshToken(Long userId, String email) {
         refreshTokenRepository.deleteByUserId(userId);
 
