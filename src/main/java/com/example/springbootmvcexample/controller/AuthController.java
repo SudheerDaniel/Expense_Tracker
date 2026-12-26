@@ -45,6 +45,9 @@ public class AuthController {
             if (refreshTokenValue == null) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Refresh token is required");
             }
+            if(!jwtUtil.isRefreshToken(refreshTokenValue)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired refresh token");
+            }
    
             Optional<RefreshToken> storedToken = refreshTokenService.validateRefreshToken(refreshTokenValue);
             if (storedToken.isEmpty()) {
