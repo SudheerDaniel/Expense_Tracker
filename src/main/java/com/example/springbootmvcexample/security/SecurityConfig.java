@@ -31,7 +31,7 @@ public class SecurityConfig {
             .sessionManagement (session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/auth/**", "/error").permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
             return http.build();
@@ -43,8 +43,9 @@ public class SecurityConfig {
         // allow requests from the React frontend
         config.setAllowedOriginPatterns(java.util.Arrays.asList(
             "http://localhost:*",
-            "https://*.vercel.app",
-            "https://expense-tracker-frontend-beryl-two.vercel.app"
+            "https://expense-tracker-frontend-sudheer3.vercel.app",
+            "https://expense-tracker-frontend-beryl-two.vercel.app",
+            "https://expense-tracker-frontend-*-sudheer3.vercel.app"
         ));
         config.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(java.util.Arrays.asList("*"));
